@@ -1,0 +1,45 @@
+const express = require('express');
+const app = express();
+const PORT = 3000;
+
+app.use(express.json());
+app.use(express.static('public'));
+
+let clientes = [];
+let idContador = 1;
+
+//lista de clientes
+app.get('/api/clientes', (req, res) => {
+    res.json(clientes);
+});
+
+//criar cliente
+app.post('/api/clientes', (req, res) => {
+    console.log("OK");
+    const cliente = {id: idContador++, ...req.body};
+    clientes.push(cliente);
+    res.status(201).json(cliente);
+});
+
+//editar cliente
+app.put('/api/clientes/:id', (req, res) => {
+    console.log("OK");
+    const id = paseInt(req.params.id);
+    const index = clientes.findIndex(c => c.id === id);
+    if(index !== -1){
+        clientes[index] = {id, ...req.body};
+        res.json(clientes [index]);
+    } else {
+        res.status(404).send('Cliente não encontrado');
+    }
+});
+
+app.delete('api/clientes/:id',(req, res) =>{
+    const id = parseInt(req.params.id);
+    clientes = clientes.filter(c => c.id !== id);
+    res.status(204).send();
+});
+
+app.listen(PORT, ()=>{
+    console.log('Rodando na porta http://localhost:3000')
+});
